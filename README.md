@@ -17,7 +17,7 @@ Aplicación de escritorio en Python con interfaz gráfica que permite:
 
 - Jordi
 - Xabi - Interfaz gráfica
-- Breogan
+- Breogan - administrador de datos
 - Sergio
 
 Product Owner: profesor de la asignatura. La gestión del proyecto (backlog, sprints y tareas) se lleva en Taiga.
