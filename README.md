@@ -26,12 +26,26 @@ Product Owner: profesor de la asignatura. La gestión del proyecto (backlog, spr
 
 ```
 .
-├── src/                 # Código fuente de la aplicación
+├── main.py              # Punto de entrada: python main.py
+├── src/
+│   ├── datos.py         # Carga, preprocesado y separación de datos
+│   ├── modelo.py        # Creación, evaluación y gráfica del modelo
+│   └── gui.py           # Interfaz gráfica (Tkinter)
+├── data/                # Datasets de demanda (CSV)
 ├── tests/               # Pruebas
 ├── docs/                # Documentación del proyecto
 ├── .github/workflows/   # Flujos de trabajo de GitHub Actions
 ├── requirements.txt     # Dependencias de Python
 └── README.md
+```
+
+## Cómo ejecutar
+
+Requisitos: Python 3.10 o superior.
+
+```
+pip install -r requirements.txt
+python main.py
 ```
 
 ## Flujo de trabajo con Git
