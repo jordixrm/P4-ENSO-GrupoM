@@ -16,7 +16,7 @@ Aplicación de escritorio en Python con interfaz gráfica que permite:
 ## Equipo (Grupo M)
 
 - Jordi
-- Xabi
+- Xabi - Interfaz gráfica
 - Breogan
 - Sergio
 
