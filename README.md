@@ -15,7 +15,7 @@ Aplicación de escritorio en Python con interfaz gráfica que permite:
 
 ## Equipo (Grupo M)
 
-- Jordi
+- Jordi - Scrum Master, integración y documentación
 - Sergio - modelos
 - Xabi - Interfaz gráfica
 - Breogan - administrador de datos
