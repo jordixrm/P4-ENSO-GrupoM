@@ -22,3 +22,19 @@ def entrenar_regresion(train, retardos=12):
     modelo = LinearRegression()
     modelo.fit(X, y)
     return {"modelo": modelo, "retardos": retardos, "columnas": list(X.columns)}
+
+
+def predecir_test(info, train, test):
+    retardos = info["retardos"]
+    serie = pd.concat([train["Real"].iloc[-retardos:], test["Real"]])
+    X, y = crear_caracteristicas(serie, retardos)
+    pred = info["modelo"].predict(X)
+    return pd.Series(pred, index=y.index), y
+
+
+def calcular_metricas(info, train, test):
+    pred, real = predecir_test(info, train, test)
+    mae = float(mean_absolute_error(real, pred))
+    mape = float(mean_absolute_percentage_error(real, pred) * 100)
+    rmse = float(np.sqrt(np.mean((real - pred) ** 2)))
+    return {"MAE": mae, "MAPE": mape, "RMSE": rmse}
