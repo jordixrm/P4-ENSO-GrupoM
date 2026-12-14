@@ -38,3 +38,15 @@ def calcular_metricas(info, train, test):
     mape = float(mean_absolute_percentage_error(real, pred) * 100)
     rmse = float(np.sqrt(np.mean((real - pred) ** 2)))
     return {"MAE": mae, "MAPE": mape, "RMSE": rmse}
+
+def grafica_prediccion(info, train, test):
+    pred, real = predecir_test(info, train, test)
+    fig, ax = plt.subplots(figsize=(10, 5))
+    ax.plot(pred.index, pred.values, color="red", label="Demanda predicha")
+    ax.scatter(real.index, real.values, s=4, color="blue", label="Demanda real")
+    ax.set_xlabel("Hora")
+    ax.set_ylabel("Demanda (MW)")
+    ax.set_title("Predicción de demanda - Regresión lineal")
+    ax.legend()
+    fig.autofmt_xdate()
+    return fig
