@@ -50,3 +50,45 @@ def grafica_prediccion(info, train, test):
     ax.legend()
     fig.autofmt_xdate()
     return fig
+
+
+
+def descripcion_modelo(info):
+    modelo = info["modelo"]
+    coeficientes = {}
+    for nombre, valor in zip(info["columnas"], modelo.coef_):
+        coeficientes[nombre] = round(float(valor), 4)
+    return {
+        "tipo": "Regresión lineal con características de retardo",
+        "retardos": info["retardos"],
+        "hiperparametros": modelo.get_params(),
+        "coeficientes": coeficientes,
+        "termino_independiente": round(float(modelo.intercept_), 4),
+    }
+
+
+def descripcion_texto(info):
+    d = descripcion_modelo(info)
+    texto = "Modelo: " + d["tipo"] + "\n"
+    texto += "Número de retardos: " + str(d["retardos"]) + "\n\n"
+    texto += "Hiperparámetros:\n"
+    for k, v in d["hiperparametros"].items():
+        texto += "  " + k + ": " + str(v) + "\n"
+    texto += "\nCoeficientes:\n"
+    for k, v in d["coeficientes"].items():
+        texto += "  " + k + ": " + str(v) + "\n"
+    texto += "  término independiente: " + str(d["termino_independiente"]) + "\n"
+    return texto
+
+
+if __name__ == "__main__":
+    datos = pd.read_csv("Dataset_Prevision_Demanda.csv", parse_dates=["Hora"], index_col="Hora")
+    datos = datos[["Real"]]
+    corte = datos.index.max() - pd.DateOffset(months=1)
+    train = datos[datos.index <= corte]
+    test = datos[datos.index > corte]
+    info = entrenar_regresion(train, retardos=12)
+    print(calcular_metricas(info, train, test))
+    print(descripcion_texto(info))
+    fig = grafica_prediccion(info, train, test)
+    plt.show()
