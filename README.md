@@ -28,9 +28,8 @@ Product Owner: profesor de la asignatura. La gestión del proyecto (backlog, spr
 .
 ├── main.py              # Punto de entrada: python main.py
 ├── src/
-│   ├── datos.py         # Carga, preprocesado y separación de datos
-│   ├── modelo.py        # Creación, evaluación y gráfica del modelo
-│   └── gui.py           # Interfaz gráfica (Tkinter)
+│   ├── data/            # Datos: carga (loader), preprocesado, selección y separación (splitter)
+│   └── ui/              # Interfaz: menú de consola (console_menu, console_split)
 ├── data/                # Datasets de demanda (CSV)
 ├── tests/               # Pruebas
 ├── docs/                # Documentación del proyecto
@@ -47,6 +46,12 @@ Requisitos: Python 3.10 o superior.
 pip install -r requirements.txt
 python main.py
 ```
+
+De momento `main.py` abre el menú de consola, que carga un CSV, lo preprocesa y lo separa en entrenamiento y test. Para probarlo con los datos del repositorio, responde a las preguntas así:
+
+- Ruta del CSV: `data/Dataset_Prevision_Demanda.csv`
+- Columna de fecha: `Hora`
+- Columna de demanda real: `Real`
 
 ## Flujo de trabajo con Git
 
