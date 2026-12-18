@@ -66,3 +66,6 @@ def run_pipeline():
 
     # 25: separar
     return run_split_menu(df, preprocessed=True)
+
+if __name__ == "__main__":
+    run_pipeline()
