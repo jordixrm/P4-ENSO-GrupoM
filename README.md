@@ -63,6 +63,11 @@ También se puede usar por consola con `python main.py --consola`. En ese caso, 
 - Columna de fecha: `Hora`
 - Columna de demanda real: `Real`
 
+## Documentación
+
+- [Investigación de librerías gráficas](docs/investigacion_librerias_graficas.md): comparación de Tkinter, PyQt, Kivy y CustomTkinter, y por qué elegimos Tkinter.
+- [Investigación de librerías de modelos](docs/investigacion_librerias_modelos.md): comparación de scikit-learn, statsmodels, Prophet y TensorFlow, los dos modelos implementados y sus resultados.
+
 ## Flujo de trabajo con Git
 
 **Ramas**
