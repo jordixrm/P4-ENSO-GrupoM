@@ -31,7 +31,8 @@ Product Owner: profesor de la asignatura. La gestión del proyecto (backlog, spr
 │   ├── data/                 # Datos: carga (loader), preprocesado, selección y separación (splitter)
 │   ├── modelo_regresion.py   # Modelo 1: regresión lineal con retardos (scikit-learn)
 │   ├── modelo_holtwinters.py # Modelo 2: Holt-Winters (statsmodels)
-│   └── ui/                   # Interfaz: menús de consola (datos, separación y modelos)
+│   ├── interfaz.py           # Interfaz gráfica (Tkinter)
+│   └── ui/                   # Menús de consola (datos, separación y modelos) y ventana mínima
 ├── data/                # Datasets de demanda (CSV)
 ├── tests/               # Pruebas
 ├── docs/                # Documentación del proyecto
@@ -49,7 +50,14 @@ pip install -r requirements.txt
 python main.py
 ```
 
-De momento `main.py` abre el menú de consola, que carga un CSV, lo preprocesa, lo separa en entrenamiento y test, y después crea y evalúa los modelos (regresión lineal con retardos y Holt-Winters), mostrando sus métricas de entrenamiento y test, su descripción y su gráfica. Para probarlo con los datos del repositorio, responde a las preguntas así:
+`python main.py` abre la **interfaz gráfica**:
+
+1. **Cargar CSV**: elige `data/Dataset_Prevision_Demanda.csv`. Se muestra una vista previa.
+2. Elige la **columna de fecha** (`Hora`) y la **columna a predecir** (`Real`), los **días de test**, el **número de retardos**, cómo tratar los **valores vacíos** (eliminar, media o mediana) y el **modelo** (regresión lineal con retardos o Holt-Winters).
+3. **Crear modelo**: entrena con el conjunto de entrenamiento y avisa si ha ido bien o si hay un error.
+4. **Ver descripción** (paso temporal, variable observada, método e hiperparámetros), **Ver métricas** (MAE, MAPE y RMSE de entrenamiento y test) y **Ver gráfica** (curva predicha y puntos reales del test).
+
+También se puede usar por consola con `python main.py --consola`. En ese caso, responde a las preguntas así:
 
 - Ruta del CSV: `data/Dataset_Prevision_Demanda.csv`
 - Columna de fecha: `Hora`

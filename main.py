@@ -1,17 +1,32 @@
 """Punto de entrada de la aplicación de previsión de demanda eléctrica.
 
 Ejecutar desde la raíz del repositorio con:
-    python main.py
-
-De momento abre el menú de consola: carga, preprocesado y separación de
-datos, y después creación y evaluación de los modelos. Cuando esté la
-interfaz gráfica, este archivo la lanzará en su lugar.
+    python main.py            -> abre la interfaz gráfica
+    python main.py --consola  -> usa los menús de consola
 """
 
-from src.ui.console_menu import run_pipeline
-from src.ui.console_modelo import run_model_menu
+import sys
+
+
+def lanzar_interfaz():
+    import tkinter as tk
+    from src.interfaz import Aplicacion
+
+    ventana = tk.Tk()
+    Aplicacion(ventana)
+    ventana.mainloop()
+
+
+def lanzar_consola():
+    from src.ui.console_menu import run_pipeline
+    from src.ui.console_modelo import run_model_menu
+
+    split = run_pipeline()
+    run_model_menu(split)
 
 
 if __name__ == "__main__":
-    split = run_pipeline()
-    run_model_menu(split)
+    if "--consola" in sys.argv:
+        lanzar_consola()
+    else:
+        lanzar_interfaz()
