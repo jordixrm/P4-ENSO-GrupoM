@@ -15,29 +15,53 @@ def crear_caracteristicas(serie, retardos):
     return X, y
 
 
-def entrenar_regresion(train, retardos=12):
+def entrenar_regresion(train, retardos=12, columna="demanda"):
+    if columna not in train.columns:
+        raise ValueError("El conjunto de entrenamiento no tiene la columna '" + columna + "'")
     if len(train) <= retardos:
         raise ValueError("No hay suficientes datos de entrenamiento para " + str(retardos) + " retardos")
-    X, y = crear_caracteristicas(train["Real"], retardos)
+    X, y = crear_caracteristicas(train[columna], retardos)
     modelo = LinearRegression()
     modelo.fit(X, y)
-    return {"modelo": modelo, "retardos": retardos, "columnas": list(X.columns)}
+    return {
+        "modelo": modelo,
+        "retardos": retardos,
+        "columnas": list(X.columns),
+        "columna": columna,
+        "paso_temporal": str(train.index.to_series().diff().median()),
+    }
 
 
 def predecir_test(info, train, test):
     retardos = info["retardos"]
-    serie = pd.concat([train["Real"].iloc[-retardos:], test["Real"]])
+    columna = info["columna"]
+    serie = pd.concat([train[columna].iloc[-retardos:], test[columna]])
     X, y = crear_caracteristicas(serie, retardos)
     pred = info["modelo"].predict(X)
     return pd.Series(pred, index=y.index), y
 
 
-def calcular_metricas(info, train, test):
-    pred, real = predecir_test(info, train, test)
+def predecir_entrenamiento(info, train):
+    X, y = crear_caracteristicas(train[info["columna"]], info["retardos"])
+    pred = info["modelo"].predict(X)
+    return pd.Series(pred, index=y.index), y
+
+
+def metricas(real, pred):
     mae = float(mean_absolute_error(real, pred))
     mape = float(mean_absolute_percentage_error(real, pred) * 100)
     rmse = float(np.sqrt(np.mean((real - pred) ** 2)))
     return {"MAE": mae, "MAPE": mape, "RMSE": rmse}
+
+
+def calcular_metricas(info, train, test):
+    pred, real = predecir_test(info, train, test)
+    return metricas(real, pred)
+
+
+def metricas_entrenamiento(info, train):
+    pred, real = predecir_entrenamiento(info, train)
+    return metricas(real, pred)
 
 def grafica_prediccion(info, train, test):
     pred, real = predecir_test(info, train, test)
@@ -60,6 +84,8 @@ def descripcion_modelo(info):
         coeficientes[nombre] = round(float(valor), 4)
     return {
         "tipo": "Regresión lineal con características de retardo",
+        "variable_observada": info["columna"],
+        "paso_temporal": info["paso_temporal"],
         "retardos": info["retardos"],
         "hiperparametros": modelo.get_params(),
         "coeficientes": coeficientes,
@@ -70,6 +96,8 @@ def descripcion_modelo(info):
 def descripcion_texto(info):
     d = descripcion_modelo(info)
     texto = "Modelo: " + d["tipo"] + "\n"
+    texto += "Variable observada: " + d["variable_observada"] + "\n"
+    texto += "Paso temporal: " + d["paso_temporal"] + "\n"
     texto += "Número de retardos: " + str(d["retardos"]) + "\n\n"
     texto += "Hiperparámetros:\n"
     for k, v in d["hiperparametros"].items():
@@ -82,13 +110,14 @@ def descripcion_texto(info):
 
 
 if __name__ == "__main__":
-    datos = pd.read_csv("Dataset_Prevision_Demanda.csv", parse_dates=["Hora"], index_col="Hora")
-    datos = datos[["Real"]]
+    datos = pd.read_csv("data/Dataset_Prevision_Demanda.csv", parse_dates=["Hora"], index_col="Hora")
+    datos = datos[["Real"]].rename(columns={"Real": "demanda"})
     corte = datos.index.max() - pd.DateOffset(months=1)
     train = datos[datos.index <= corte]
     test = datos[datos.index > corte]
     info = entrenar_regresion(train, retardos=12)
-    print(calcular_metricas(info, train, test))
+    print("Entrenamiento:", metricas_entrenamiento(info, train))
+    print("Test:", calcular_metricas(info, train, test))
     print(descripcion_texto(info))
     fig = grafica_prediccion(info, train, test)
     plt.show()
