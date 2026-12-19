@@ -2,16 +2,31 @@ import csv
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 import pandas as pd
-from modelo_regresion import entrenar_regresion, calcular_metricas
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
+
+from src import modelo_regresion, modelo_holtwinters
+from src.data.preprocessing import count_missing, drop_missing, fill_missing, PreprocessingError
+
+MODELOS = {
+    "Regresión lineal con retardos": modelo_regresion,
+    "Holt-Winters": modelo_holtwinters,
+}
+TRATAMIENTOS_VACIOS = {
+    "Eliminar filas": None,
+    "Media (ventana de 6)": "mean",
+    "Mediana (ventana de 6)": "median",
+}
 
 
 class Aplicacion:
     def __init__(self, ventana):
         self.ventana = ventana
         self.ventana.title("Predicción de demanda eléctrica")
-        self.ventana.geometry("750x550")
+        self.ventana.geometry("750x680")
         self.datos = None
         self.info = None
+        self.modulo = None
+        self.nombre_modelo = None
         self.train = None
         self.test = None
 
@@ -42,11 +57,33 @@ class Aplicacion:
         self.entrada_retardos = tk.Entry(marco_columnas, width=23)
         self.entrada_retardos.insert(0, "12")
         self.entrada_retardos.grid(row=3, column=1, padx=5, pady=3)
+        tk.Label(marco_columnas, text="Valores vacíos:").grid(row=4, column=0, padx=5, pady=3, sticky="e")
+        self.combo_vacios = ttk.Combobox(marco_columnas, state="readonly", width=20,
+                                         values=list(TRATAMIENTOS_VACIOS))
+        self.combo_vacios.set("Eliminar filas")
+        self.combo_vacios.grid(row=4, column=1, padx=5, pady=3)
+        tk.Label(marco_columnas, text="Modelo:").grid(row=5, column=0, padx=5, pady=3, sticky="e")
+        self.combo_modelo = ttk.Combobox(marco_columnas, state="readonly", width=28,
+                                         values=list(MODELOS))
+        self.combo_modelo.set("Regresión lineal con retardos")
+        self.combo_modelo.grid(row=5, column=1, padx=5, pady=3)
 
         tk.Button(ventana, text="Crear modelo", width=20, command=self.crear_modelo).pack(pady=10)
 
         self.estado = tk.Label(ventana, text="", fg="green")
         self.estado.pack(pady=5)
+
+        # Ventanas de información del modelo (se activan al crear el modelo)
+        marco_info = tk.Frame(ventana)
+        marco_info.pack(pady=5)
+        self.botones_info = [
+            tk.Button(marco_info, text="Ver descripción", width=16, command=self.ver_descripcion),
+            tk.Button(marco_info, text="Ver métricas", width=16, command=self.ver_metricas),
+            tk.Button(marco_info, text="Ver gráfica", width=16, command=self.ver_grafica),
+        ]
+        for boton in self.botones_info:
+            boton.pack(side="left", padx=5)
+            boton.config(state="disabled")
 
     def cargar_csv(self):
         ruta = filedialog.askopenfilename(title="Elegir archivo CSV", filetypes=[("Archivos CSV", "*.csv")])
@@ -96,10 +133,19 @@ class Aplicacion:
 
         df = pd.DataFrame()
         df["Hora"] = pd.to_datetime(self.datos[fecha], errors="coerce")
-        df["Real"] = pd.to_numeric(self.datos[objetivo], errors="coerce")
-        df = df.dropna().sort_values("Hora").set_index("Hora")
-        if len(df) == 0:
+        df["demanda"] = pd.to_numeric(self.datos[objetivo], errors="coerce")
+        df = df.dropna(subset=["Hora"]).sort_values("Hora").set_index("Hora")
+        if df["demanda"].notna().sum() == 0:
             messagebox.showerror("Error", "Las columnas elegidas no tienen fechas o números válidos")
+            return
+
+        # Tratamiento de valores vacíos (funciones de preprocesado de Breogan)
+        vacios = count_missing(df)
+        metodo = TRATAMIENTOS_VACIOS[self.combo_vacios.get()]
+        try:
+            df = drop_missing(df) if metodo is None else fill_missing(df, metodo)
+        except PreprocessingError as e:
+            messagebox.showerror("Error", "No se han podido tratar los valores vacíos: " + str(e))
             return
 
         corte = df.index.max() - pd.Timedelta(days=dias)
@@ -109,17 +155,67 @@ class Aplicacion:
             messagebox.showerror("Error", "No hay suficientes datos para separar " + str(dias) + " días de test")
             return
 
+        nombre = self.combo_modelo.get()
+        modulo = MODELOS[nombre]
+        self.estado.config(text="Entrenando el modelo...", fg="black")
+        self.ventana.update_idletasks()
         try:
-            self.info = entrenar_regresion(train, retardos)
-            metricas = calcular_metricas(self.info, train, test)
+            if modulo is modelo_regresion:
+                info = modulo.entrenar_regresion(train, retardos)
+            else:
+                info = modulo.entrenar_holtwinters(train)
+            metricas = modulo.calcular_metricas(info, train, test)
+            metricas_train = modulo.metricas_entrenamiento(info, train)
         except Exception as e:
+            self.estado.config(text="Error al crear el modelo", fg="red")
             messagebox.showerror("Error", "No se ha podido crear el modelo: " + str(e))
             return
+        self.info, self.modulo, self.nombre_modelo = info, modulo, nombre
         self.train = train
         self.test = test
+        self.metricas = {"Entrenamiento": metricas_train, "Test": metricas}
+        for boton in self.botones_info:
+            boton.config(state="normal")
         texto = "Modelo creado. MAE: " + str(round(metricas["MAE"], 2)) + " MW, MAPE: " + str(round(metricas["MAPE"], 2)) + " %"
         self.estado.config(text=texto, fg="green")
-        messagebox.showinfo("Éxito", "Modelo creado correctamente\n\nEntrenamiento: " + str(len(train)) + " filas\nTest: " + str(len(test)) + " filas")
+        messagebox.showinfo("Éxito", "Modelo «" + nombre + "» creado correctamente\n\n"
+                            "Valores vacíos tratados: " + str(vacios) + "\n"
+                            "Entrenamiento: " + str(len(train)) + " filas\nTest: " + str(len(test)) + " filas")
+
+    def ventana_texto(self, titulo, texto):
+        nueva = tk.Toplevel(self.ventana)
+        nueva.title(titulo)
+        caja = tk.Text(nueva, width=70, height=25)
+        caja.insert(tk.END, texto)
+        caja.config(state="disabled")
+        caja.pack(padx=10, pady=10, fill="both", expand=True)
+        tk.Button(nueva, text="Cerrar", command=nueva.destroy).pack(pady=5)
+        return nueva
+
+    def ver_descripcion(self):
+        """Descripción del modelo: paso temporal, variable observada, método e hiperparámetros."""
+        return self.ventana_texto("Descripción del modelo", self.modulo.descripcion_texto(self.info))
+
+    def ver_metricas(self):
+        texto = "Modelo: " + self.nombre_modelo + "\n\n"
+        for conjunto, m in self.metricas.items():
+            texto += conjunto + ":\n"
+            texto += "  MAE  = " + str(round(m["MAE"], 2)) + " MW\n"
+            texto += "  MAPE = " + str(round(m["MAPE"], 2)) + " %\n"
+            texto += "  RMSE = " + str(round(m["RMSE"], 2)) + " MW\n\n"
+        texto += "El error de test mide cómo predice el modelo datos que no ha visto al entrenar."
+        return self.ventana_texto("Métricas del modelo", texto)
+
+    def ver_grafica(self):
+        """Curva predicha (línea) frente a los valores reales (puntos) del conjunto de test."""
+        figura = self.modulo.grafica_prediccion(self.info, self.train, self.test)
+        nueva = tk.Toplevel(self.ventana)
+        nueva.title("Gráfica de predicción - " + self.nombre_modelo)
+        lienzo = FigureCanvasTkAgg(figura, master=nueva)
+        lienzo.draw()
+        NavigationToolbar2Tk(lienzo, nueva)
+        lienzo.get_tk_widget().pack(fill="both", expand=True)
+        return nueva
 
 
 if __name__ == "__main__":
