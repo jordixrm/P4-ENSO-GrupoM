@@ -28,8 +28,10 @@ Product Owner: profesor de la asignatura. La gestión del proyecto (backlog, spr
 .
 ├── main.py              # Punto de entrada: python main.py
 ├── src/
-│   ├── data/            # Datos: carga (loader), preprocesado, selección y separación (splitter)
-│   └── ui/              # Interfaz: menú de consola (console_menu, console_split)
+│   ├── data/                 # Datos: carga (loader), preprocesado, selección y separación (splitter)
+│   ├── modelo_regresion.py   # Modelo 1: regresión lineal con retardos (scikit-learn)
+│   ├── modelo_holtwinters.py # Modelo 2: Holt-Winters (statsmodels)
+│   └── ui/                   # Interfaz: menús de consola (datos, separación y modelos)
 ├── data/                # Datasets de demanda (CSV)
 ├── tests/               # Pruebas
 ├── docs/                # Documentación del proyecto
@@ -47,7 +49,7 @@ pip install -r requirements.txt
 python main.py
 ```
 
-De momento `main.py` abre el menú de consola, que carga un CSV, lo preprocesa y lo separa en entrenamiento y test. Para probarlo con los datos del repositorio, responde a las preguntas así:
+De momento `main.py` abre el menú de consola, que carga un CSV, lo preprocesa, lo separa en entrenamiento y test, y después crea y evalúa los modelos (regresión lineal con retardos y Holt-Winters), mostrando sus métricas de entrenamiento y test, su descripción y su gráfica. Para probarlo con los datos del repositorio, responde a las preguntas así:
 
 - Ruta del CSV: `data/Dataset_Prevision_Demanda.csv`
 - Columna de fecha: `Hora`
