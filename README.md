@@ -9,9 +9,7 @@ Aplicación de escritorio en Python con interfaz gráfica que permite:
 - Cargar datos de demanda eléctrica desde archivos CSV.
 - Crear, entrenar y evaluar modelos de predicción de series temporales.
 - Visualizar la demanda predicha frente a la real, junto con la descripción, los hiperparámetros y la métrica de error de cada modelo.
-- Guardar y cargar modelos, reentrenarlos con datos nuevos y obtener un modelo optimizado.
-
-> Este README se irá ampliando durante el desarrollo con la guía de instalación y el manual de usuario.
+- Guardar y cargar modelos, reentrenarlos con datos nuevos y obtener un modelo optimizado (previsto para el siguiente sprint).
 
 ## Equipo (Grupo M)
 
@@ -41,21 +39,71 @@ Product Owner: profesor de la asignatura. La gestión del proyecto (backlog, spr
 └── README.md
 ```
 
-## Cómo ejecutar
+## Guía de instalación
 
-Requisitos: Python 3.10 o superior.
+Requisitos: Python 3.10 o superior (Tkinter viene incluido con Python).
 
-```
-pip install -r requirements.txt
-python main.py
-```
+1. Clonar el repositorio:
+   ```
+   git clone https://github.com/jordixrm/P4-ENSO-GrupoM.git
+   cd P4-ENSO-GrupoM
+   ```
+2. Instalar las dependencias:
+   ```
+   pip install -r requirements.txt
+   ```
+3. Ejecutar la aplicación desde la raíz del repositorio:
+   ```
+   python main.py
+   ```
 
-`python main.py` abre la **interfaz gráfica**:
+## Manual de usuario
 
-1. **Cargar CSV**: elige `data/Dataset_Prevision_Demanda.csv`. Se muestra una vista previa.
-2. Elige la **columna de fecha** (`Hora`) y la **columna a predecir** (`Real`), los **días de test**, el **número de retardos**, cómo tratar los **valores vacíos** (eliminar, media o mediana) y el **modelo** (regresión lineal con retardos o Holt-Winters).
-3. **Crear modelo**: entrena con el conjunto de entrenamiento y avisa si ha ido bien o si hay un error.
-4. **Ver descripción** (paso temporal, variable observada, método e hiperparámetros), **Ver métricas** (MAE, MAPE y RMSE de entrenamiento y test) y **Ver gráfica** (curva predicha y puntos reales del test).
+### 1. Cargar los datos
+
+Pulsa **Cargar CSV** y elige un archivo, por ejemplo `data/Dataset_Prevision_Demanda.csv`. La aplicación detecta el separador, muestra el nombre del archivo con su número de filas y una vista previa de las primeras filas. Después elige la **columna de fecha** (`Hora`) y la **columna a predecir** (`Real`).
+
+![Ventana principal con el CSV cargado](docs/img/04_csv_cargado.png)
+
+### 2. Configurar y crear el modelo
+
+- **Días de test**: los últimos días de la serie que se reservan para evaluar el modelo. El resto se usa para entrenar, sin mezclar el orden temporal.
+- **Número de retardos**: cuántos valores anteriores usa la regresión lineal (12 = la última hora).
+- **Valores vacíos**: eliminar las filas o rellenarlas con la media o la mediana de una ventana de 6 valores.
+- **Modelo**: regresión lineal con retardos o Holt-Winters.
+
+Pulsa **Crear modelo**. El modelo se entrena solo con el conjunto de entrenamiento y aparece un mensaje con el resultado:
+
+![Modelo creado correctamente](docs/img/05_regresion_modelo_creado.png)
+
+Debajo del botón se muestra el error del modelo en el test y se activan los botones de información:
+
+![Ventana principal con el modelo creado](docs/img/06_regresion_ventana_principal.png)
+
+### 3. Ver la información del modelo
+
+**Ver descripción**: paso temporal, variable observada, método e hiperparámetros.
+
+![Descripción de la regresión lineal](docs/img/07_regresion_descripcion.png)
+![Descripción de Holt-Winters](docs/img/07_holtwinters_descripcion.png)
+
+**Ver métricas**: MAE, MAPE y RMSE con los datos de entrenamiento y de test.
+
+![Métricas del modelo](docs/img/08_regresion_metricas.png)
+
+**Ver gráfica**: la curva de demanda predicha (línea roja) y la demanda real (puntos azules) del periodo de test. La barra inferior permite hacer zoom y guardar la imagen.
+
+![Gráfica de la regresión lineal](docs/img/09_regresion_grafica.png)
+![Gráfica de Holt-Winters](docs/img/09_holtwinters_grafica.png)
+
+### 4. Mensajes de error
+
+La aplicación avisa cuando algo no es correcto, por ejemplo si se intenta crear el modelo sin cargar un CSV o si no hay datos suficientes para el periodo de test elegido:
+
+![Error sin CSV](docs/img/02_error_sin_csv.png)
+![Error por falta de datos](docs/img/10_error_pocos_datos.png)
+
+### Uso por consola
 
 También se puede usar por consola con `python main.py --consola`. En ese caso, responde a las preguntas así:
 
