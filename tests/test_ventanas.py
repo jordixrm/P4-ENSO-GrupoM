@@ -87,3 +87,26 @@ def test_visualizador_con_archivos_malos(ventana, avisos, tmp_path, monkeypatch)
     demanda.elegir_modelo()
     assert [titulo for titulo, _ in avisos] == ["Error", "Error"]
     assert demanda.datos is None and demanda.modelo is None
+
+
+@pytest.mark.parametrize("dias", ["10000", "999999999"])
+def test_demasiados_dias_de_test_da_un_aviso(ventana, avisos, csv_demanda, monkeypatch, dias):
+    app = Aplicacion(ventana)
+    elegir(monkeypatch, "askopenfilename", csv_demanda)
+    app.cargar_csv()
+    app.entrada_dias.delete(0, tk.END)
+    app.entrada_dias.insert(0, dias)
+    app.crear_modelo()
+    assert avisos[-1] == ("Error", "No hay suficientes datos para separar " + dias + " días de test")
+    assert app.info is None
+
+
+def test_la_prevista_no_tapa_la_real_en_la_grafica_conjunta(ventana, avisos, csv_demanda, monkeypatch):
+    demanda = Aplicacion(ventana).abrir_demanda()
+    elegir(monkeypatch, "askopenfilename", csv_demanda)
+    demanda.cargar_csv()
+    demanda.datos["Prevista"] = demanda.datos["Real"]
+    demanda.dibujar_todas()
+    estilos = [linea.get_linestyle() for linea in demanda.pestanas["Las tres"]["ax"].lines]
+    assert estilos == ["-", "-", "--"]
+    assert demanda.pestanas["Prevista"]["ax"].lines[0].get_linestyle() == "-"

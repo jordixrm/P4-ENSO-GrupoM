@@ -123,7 +123,9 @@ class VentanaDemanda:
         ax.clear()
         ax.set_axis_on()
         for c in columnas:
-            ax.plot(datos.index, datos[c], label="Demanda " + c.lower(), color=p["colores"][p["columnas"].index(c)], linewidth=1)
+            ax.plot(datos.index, datos[c], label="Demanda " + c.lower(), color=p["colores"][p["columnas"].index(c)], linewidth=1,
+                    # Discontinua si va con las otras, para que no tape la demanda real
+                    linestyle="--" if c == "Prevista" and len(columnas) > 1 else "-")
         ax.set_xlabel("Fecha")
         ax.set_ylabel("Demanda (MW)")
         ax.set_title("Demanda " + nombre.lower() + " - " + p["combo"].get())

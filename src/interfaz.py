@@ -156,11 +156,16 @@ class Aplicacion:
             messagebox.showerror("Error", "No se han podido tratar los valores vacíos: " + str(e))
             return
 
+        sin_datos = "No hay suficientes datos para separar " + str(dias) + " días de test"
+        # Se comprueba antes de restar: con un número de días enorme, pandas no puede calcular la fecha
+        if dias > (df.index.max() - df.index.min()).days:
+            messagebox.showerror("Error", sin_datos)
+            return
         corte = df.index.max() - pd.Timedelta(days=dias)
         train = df[df.index <= corte]
         test = df[df.index > corte]
         if len(train) <= retardos or len(test) == 0:
-            messagebox.showerror("Error", "No hay suficientes datos para separar " + str(dias) + " días de test")
+            messagebox.showerror("Error", sin_datos)
             return
 
         nombre = self.combo_modelo.get()

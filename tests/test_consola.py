@@ -6,6 +6,7 @@ import pytest
 
 from src.data.splitter import SplitResult
 from src.ui.console_modelos import menu_modelos
+from src.ui.console_split import run_split_menu
 
 
 @pytest.fixture(scope="module")
@@ -63,3 +64,17 @@ def test_no_se_puede_crear_ni_guardar_sin_datos_ni_modelo(usar_menu):
     assert "primero tienes que cargar los datos" in salida
     assert "primero tienes que crear o cargar un modelo" in salida
     assert "Opción no válida" in salida
+
+
+@pytest.mark.parametrize("respuestas", [
+    ["999999999", "d", "0"],           # test: más días de los que existen en el calendario
+    ["5000", "a", "0"],                # test: antes del año 1
+    ["99999999999999999999", "m", "0"],
+    ["1", "d", "999999999", "d"],      # entrenamiento
+    ["1", "d", "5000", "a"],
+])
+def test_una_ventana_enorme_avisa_y_no_cierra_el_programa(monkeypatch, capsys, split, respuestas):
+    pendientes = iter(respuestas)
+    monkeypatch.setattr("builtins.input", lambda mensaje="": next(pendientes))
+    assert run_split_menu(split.train, preprocessed=True) is None
+    assert "No hay datos suficientes" in capsys.readouterr().out
