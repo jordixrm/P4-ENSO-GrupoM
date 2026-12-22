@@ -1,6 +1,8 @@
 # P4-ENSO-GrupoM
 
-Sistema de predicción de demanda eléctrica para Red Eléctrica de España (REE), desarrollado con **Scrum** en la práctica 4 de Ingeniería de Software (Grado en IA, USC, curso 2026-2027).
+[![Pruebas](https://github.com/jordixrm/P4-ENSO-GrupoM/actions/workflows/ci.yml/badge.svg)](https://github.com/jordixrm/P4-ENSO-GrupoM/actions/workflows/ci.yml)
+
+Sistema de predicción de demanda eléctrica para Red Eléctrica de España (REE), desarrollado con **Scrum** en las prácticas 4 y 5 de Ingeniería de Software (Grado en IA, USC, curso 2026-2027).
 
 ## Propósito del proyecto
 
@@ -9,7 +11,10 @@ Aplicación de escritorio en Python con interfaz gráfica que permite:
 - Cargar datos de demanda eléctrica desde archivos CSV.
 - Crear, entrenar y evaluar modelos de predicción de series temporales.
 - Visualizar la demanda predicha frente a la real, junto con la descripción, los hiperparámetros y la métrica de error de cada modelo.
-- Guardar y cargar modelos, reentrenarlos con datos nuevos y obtener un modelo optimizado (previsto para el siguiente sprint).
+- Guardar los modelos en un archivo y volver a cargarlos.
+- Comparar la demanda real, la programada y la prevista por un modelo.
+
+Queda pendiente en el backlog el optimizador de modelos (historia #6).
 
 ## Equipo (Grupo M)
 
@@ -29,12 +34,17 @@ Product Owner: profesor de la asignatura. La gestión del proyecto (backlog, spr
 │   ├── data/                 # Datos: carga (loader), preprocesado, selección y separación (splitter)
 │   ├── modelo_regresion.py   # Modelo 1: regresión lineal con retardos (scikit-learn)
 │   ├── modelo_holtwinters.py # Modelo 2: Holt-Winters (statsmodels)
-│   ├── interfaz.py           # Interfaz gráfica (Tkinter)
-│   └── ui/                   # Menús de consola (datos, separación y modelos) y ventana mínima
+│   ├── modelos.py            # Reconoce de qué tipo es un modelo entrenado
+│   ├── persistencia.py       # Guardar y cargar modelos (.joblib)
+│   ├── prediccion.py         # Curva prevista para toda una ventana temporal
+│   ├── visualizador.py       # Carga y agrupación de los datos de demanda
+│   ├── interfaz.py           # Ventana principal (Tkinter)
+│   └── ui/                   # Visualizador de demanda, menús de consola y ventana mínima
 ├── data/                # Datasets de demanda (CSV)
-├── tests/               # Pruebas
+├── tests/               # Pruebas automáticas (pytest)
 ├── docs/                # Documentación del proyecto
 ├── .github/workflows/   # Flujos de trabajo de GitHub Actions
+├── pytest.ini           # Configuración de las pruebas
 ├── requirements.txt     # Dependencias de Python
 └── README.md
 ```
@@ -96,7 +106,25 @@ Debajo del botón se muestra el error del modelo en el test y se activan los bot
 ![Gráfica de la regresión lineal](docs/img/09_regresion_grafica.png)
 ![Gráfica de Holt-Winters](docs/img/09_holtwinters_grafica.png)
 
-### 4. Mensajes de error
+### 4. Guardar el modelo
+
+Pulsa **Guardar modelo** y elige dónde. Se crea un archivo `.joblib` con el modelo, su nombre y sus métricas, que se puede cargar después en el visualizador o en la consola.
+
+> Carga solo archivos `.joblib` creados con esta aplicación: abrir uno de otro origen puede ejecutar código.
+
+### 5. Visualizador de demanda
+
+Pulsa **Visualizar demanda**. Se abre otra ventana con el modelo que acabas de crear ya elegido, si lo hay.
+
+1. Pulsa **Cargar CSV** y elige un archivo con las columnas `Hora`, `Real` y `Programada`, como `data/Dataset_Prevision_Demanda.csv`.
+2. Si quieres usar otro modelo, pulsa **Elegir modelo** y abre uno guardado.
+3. Cambia de pestaña para ver la demanda **Real**, la **Programada**, la **Prevista** por el modelo o **Las tres** juntas.
+4. En cada pestaña, elige la **granularidad**: 5 minutos, hora, día, semana o mes.
+
+![Las tres curvas de demanda](docs/img/11_visualizador_las_tres.png)
+![Demanda prevista por el modelo](docs/img/12_visualizador_prevista.png)
+
+### 6. Mensajes de error
 
 La aplicación avisa cuando algo no es correcto, por ejemplo si se intenta crear el modelo sin cargar un CSV o si no hay datos suficientes para el periodo de test elegido:
 
@@ -118,8 +146,22 @@ Para cargar los datos del proyecto, responde a las preguntas así:
 - Columna de fecha: `Hora`
 - Columna de demanda real: `Real`
 
+## Pruebas e integración continua
+
+Para ejecutar las pruebas automáticas:
+
+```
+pip install pytest pytest-cov
+python -m pytest
+```
+
+GitHub Actions las ejecuta también con cada push y cada pull request a `main` y a `develop`. El resultado aparece en el propio pull request y en la [pestaña Actions](https://github.com/jordixrm/P4-ENSO-GrupoM/actions). Las pruebas manuales y sus resultados están en el [plan de pruebas](docs/plan_de_pruebas.md).
+
 ## Documentación
 
+- [Notas técnicas](docs/notas_tecnicas.md): organización del código, cómo añadir modelos y pruebas, y limitaciones conocidas.
+- [Plan de pruebas](docs/plan_de_pruebas.md): casos de prueba manuales y resultados.
+- [Comparativa de pickle y joblib](docs/pickle_vs_joblib.md): cómo se guardan los modelos y por qué elegimos joblib.
 - [Investigación de librerías gráficas](docs/investigacion_librerias_graficas.md): comparación de Tkinter, PyQt, Kivy y CustomTkinter, y por qué elegimos Tkinter.
 - [Investigación de librerías de modelos](docs/investigacion_librerias_modelos.md): comparación de scikit-learn, statsmodels, Prophet y TensorFlow, los dos modelos implementados y sus resultados.
 
@@ -138,7 +180,7 @@ Para cargar los datos del proyecto, responde a las preguntas así:
 3. Hacer commits pequeños siguiendo la convención de abajo.
 4. Subir la rama: `git push -u origin feature/<nombre-tarea>`.
 5. Abrir un pull request en GitHub hacia `develop`.
-6. Otro miembro del equipo revisa el pull request antes de hacer el merge.
+6. Esperar a que las pruebas salgan en verde. Otro miembro del equipo revisa el pull request antes de hacer el merge.
 
 **Convención de commits**
 
