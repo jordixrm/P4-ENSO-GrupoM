@@ -1,7 +1,7 @@
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
-import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
+from matplotlib.figure import Figure
 from src.visualizador import cargar_demanda, agrupar, GRANULARIDADES
 from src.persistencia import cargar_modelo
 
@@ -14,12 +14,13 @@ GRAFICAS = [
 
 
 class VentanaDemanda:
-    def __init__(self, ventana):
+    def __init__(self, ventana, modelo=None):
+        """modelo: el creado en la ventana principal, si lo hay (con nombre, métricas e info)."""
         self.ventana = ventana
         self.ventana.title("Visualizador de demanda")
         self.ventana.geometry("1000x700")
         self.datos = None
-        self.modelo = None
+        self.modelo = modelo
         self.pestanas = {}
 
         tk.Label(ventana, text="Visualizador de demanda", font=("Arial", 16, "bold")).pack(pady=8)
@@ -30,7 +31,7 @@ class VentanaDemanda:
         self.etiqueta_csv = tk.Label(marco, text="Ningún archivo cargado", width=45, anchor="w")
         self.etiqueta_csv.grid(row=0, column=1, padx=5)
         tk.Button(marco, text="Elegir modelo", width=15, command=self.elegir_modelo).grid(row=1, column=0, padx=5, pady=3)
-        self.etiqueta_modelo = tk.Label(marco, text="Ningún modelo cargado", width=45, anchor="w")
+        self.etiqueta_modelo = tk.Label(marco, text="Ningún modelo cargado" if modelo is None else modelo["nombre"], width=45, anchor="w")
         self.etiqueta_modelo.grid(row=1, column=1, padx=5)
 
         self.cuaderno = ttk.Notebook(ventana)
@@ -48,7 +49,9 @@ class VentanaDemanda:
         combo.set("Hora")
         combo.pack(side="left", padx=5)
         combo.bind("<<ComboboxSelected>>", lambda e: self.dibujar(nombre))
-        fig, ax = plt.subplots(figsize=(9, 4.5))
+        # Con plt.subplots quedarían ventanas ocultas abiertas y el programa no terminaría al cerrar
+        fig = Figure(figsize=(9, 4.5))
+        ax = fig.add_subplot()
         lienzo = FigureCanvasTkAgg(fig, master=marco)
         lienzo.get_tk_widget().pack(fill="both", expand=True)
         self.pestanas[nombre] = {"combo": combo, "fig": fig, "ax": ax, "lienzo": lienzo, "columnas": columnas, "colores": colores}
@@ -92,9 +95,9 @@ class VentanaDemanda:
     def calcular_prevista(self):
         if self.datos is None:
             return
+        # Se borra la curva anterior para no dejar la de otro modelo si este falla
+        self.datos = self.datos.drop(columns=["Prevista"], errors="ignore")
         if self.modelo is None:
-            if "Prevista" in self.datos.columns:
-                self.datos = self.datos.drop(columns=["Prevista"])
             return
         try:
             from src.prediccion import predecir_ventana
