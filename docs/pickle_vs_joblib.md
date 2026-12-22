@@ -38,5 +38,5 @@ Por el problema de seguridad que comparten las dos opciones, solo se deben carga
 ## Referencias
 
 - Persistencia de modelos en scikit-learn: https://scikit-learn.org/stable/model_persistence.html
-- Documentación de joblib: https://joblib.readthedocs.io/en/stable/persistence.html
+- Documentación de joblib: https://joblib.readthedocs.io/en/stable/user_guide/persistence.html
 - Documentación de pickle: https://docs.python.org/3/library/pickle.html
