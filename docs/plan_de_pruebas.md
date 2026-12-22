@@ -69,9 +69,9 @@ Los dos están corregidos y tienen pruebas automáticas. Después del arreglo se
 
 | Caso | Quién | ¿Pasa? | Comentarios |
 |---|---|---|---|
-| 1 | | | |
-| 2 | | | |
-| 7 | | | |
-| 9 y 10 | | | |
-| 12 y 13 | | | |
-| 16 | | | |
+| 1 | Breogán Piñeiro | Sí | Carga el dataset (114048 filas), con vista previa y mensaje de éxito |
+| 2 | Breogán Piñeiro | Sí | Imagen renombrada a `.csv`: avisa de archivo corrupto y la app sigue abierta |
+| 7 | Breogán Piñeiro | Sí | MAE 123,63 MW y MAPE 0,39 % |
+| 9 y 10 | Breogán Piñeiro | Sí | Se guarda `modelo_prueba.joblib` y, al abrir de nuevo la app, se carga en el visualizador |
+| 12 y 13 | Breogán Piñeiro | Sí | Se ven las cuatro gráficas y la granularidad cambia de Hora a Semana |
+| 16 | Breogán Piñeiro | Sí | En consola, al cargar muestra descripción, hiperparámetros y las mismas métricas que al crear el modelo |
