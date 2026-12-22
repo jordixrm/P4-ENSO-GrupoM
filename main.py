@@ -18,11 +18,9 @@ def lanzar_interfaz():
 
 
 def lanzar_consola():
-    from src.ui.console_menu import run_pipeline
-    from src.ui.console_modelo import run_model_menu
+    from src.ui.console_modelos import menu_modelos
 
-    split = run_pipeline()
-    run_model_menu(split)
+    menu_modelos()
 
 
 if __name__ == "__main__":

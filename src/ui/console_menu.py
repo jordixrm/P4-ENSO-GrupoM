@@ -2,7 +2,6 @@ from src.data.loader import load_csv, preview, CSVLoadError
 from src.data import preprocessing as pp
 from src.data.selection import select_columns, SelectionError
 from src.ui.console_split import run_split_menu
-from src.ui.console_modelos import menu_modelos
 
 
 def ask_choice(prompt, options):
@@ -69,5 +68,4 @@ def run_pipeline():
     return run_split_menu(df, preprocessed=True)
 
 if __name__ == "__main__":
-    resultado = run_pipeline()
-    menu_modelos(resultado)
+    run_pipeline()
