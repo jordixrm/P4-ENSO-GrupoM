@@ -10,7 +10,12 @@ import sys
 
 def lanzar_interfaz():
     import tkinter as tk
+    import matplotlib
     from src.interfaz import Aplicacion
+
+    # Las gráficas se muestran dentro de nuestras ventanas. Sin esto, matplotlib abre otras
+    # ocultas y el programa no termina al cerrar la principal.
+    matplotlib.use("Agg")
 
     ventana = tk.Tk()
     Aplicacion(ventana)
@@ -18,11 +23,9 @@ def lanzar_interfaz():
 
 
 def lanzar_consola():
-    from src.ui.console_menu import run_pipeline
-    from src.ui.console_modelo import run_model_menu
+    from src.ui.console_modelos import menu_modelos
 
-    split = run_pipeline()
-    run_model_menu(split)
+    menu_modelos()
 
 
 if __name__ == "__main__":

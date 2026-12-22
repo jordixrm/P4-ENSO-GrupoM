@@ -7,6 +7,7 @@ import matplotlib.pyplot as plt
 
 from src import modelo_regresion, modelo_holtwinters
 from src.data.splitter import SplitResult
+from src.ui.console_split import ask_int
 
 MODELOS = {
     "1": ("Regresión lineal con retardos", modelo_regresion, modelo_regresion.entrenar_regresion),
@@ -29,9 +30,12 @@ def imprimir_metricas(titulo: str, m: dict) -> None:
 def crear_y_evaluar(clave: str, split: SplitResult) -> dict | None:
     """Entrena un modelo, muestra sus métricas y su descripción."""
     nombre, modulo, entrenar = MODELOS[clave]
+    opciones = {}
+    if modulo is modelo_regresion:
+        opciones["retardos"] = ask_int("Número de retardos de la regresión", 12, 1)
     print(f"\nEntrenando el modelo «{nombre}» con el conjunto de entrenamiento...")
     try:
-        info = entrenar(split.train)
+        info = entrenar(split.train, **opciones)
         m_train = modulo.metricas_entrenamiento(info, split.train)
         m_test = modulo.calcular_metricas(info, split.train, split.test)
     except (ValueError, KeyError) as e:

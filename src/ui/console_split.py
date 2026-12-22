@@ -80,7 +80,10 @@ def run_split_menu(df: pd.DataFrame, preprocessed: bool = False) -> SplitResult 
     error_txt = (f"No hay datos suficientes para {train_txt} de entrenamiento "
                  f"y {test_txt} de test. Proceso cancelado.")
 
-    test_start = df.index.max() - test_window
+    try:
+        test_start = df.index.max() - test_window
+    except (OverflowError, ValueError):  # ventana tan grande que la fecha no existe
+        test_start = df.index.min()
     if test_start <= df.index.min():
         print("ERROR: la ventana de test ocupa todos los datos y no queda nada para entrenar.")
         print(error_txt)
@@ -94,7 +97,7 @@ def run_split_menu(df: pd.DataFrame, preprocessed: bool = False) -> SplitResult 
 
     try:
         result = split_temporal(df, train_window, test_window)
-    except (InsufficientDataError, ValueError) as e:
+    except (InsufficientDataError, ValueError, OverflowError) as e:
         print(f"ERROR: {e}")
         print(error_txt)
         return None
