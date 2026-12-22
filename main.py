@@ -10,7 +10,12 @@ import sys
 
 def lanzar_interfaz():
     import tkinter as tk
+    import matplotlib
     from src.interfaz import Aplicacion
+
+    # Las gráficas se muestran dentro de nuestras ventanas. Sin esto, matplotlib abre otras
+    # ocultas y el programa no termina al cerrar la principal.
+    matplotlib.use("Agg")
 
     ventana = tk.Tk()
     Aplicacion(ventana)

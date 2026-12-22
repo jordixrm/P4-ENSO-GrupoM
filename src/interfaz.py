@@ -6,6 +6,8 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolb
 
 from src import modelo_regresion, modelo_holtwinters
 from src.data.preprocessing import count_missing, drop_missing, fill_missing, PreprocessingError
+from src.persistencia import guardar_modelo
+from src.ui.ventana_demanda import VentanaDemanda
 
 MODELOS = {
     "Regresión lineal con retardos": modelo_regresion,
@@ -22,7 +24,7 @@ class Aplicacion:
     def __init__(self, ventana):
         self.ventana = ventana
         self.ventana.title("Predicción de demanda eléctrica")
-        self.ventana.geometry("750x680")
+        self.ventana.geometry("750x730")
         self.datos = None
         self.info = None
         self.modulo = None
@@ -81,9 +83,15 @@ class Aplicacion:
             tk.Button(marco_info, text="Ver métricas", width=16, command=self.ver_metricas),
             tk.Button(marco_info, text="Ver gráfica", width=16, command=self.ver_grafica),
         ]
+        marco_acciones = tk.Frame(ventana)
+        marco_acciones.pack(pady=5)
+        self.botones_info.append(
+            tk.Button(marco_acciones, text="Guardar modelo", width=16, command=self.guardar))
         for boton in self.botones_info:
             boton.pack(side="left", padx=5)
             boton.config(state="disabled")
+        tk.Button(marco_acciones, text="Visualizar demanda", width=16,
+                  command=self.abrir_demanda).pack(side="left", padx=5)
 
     def cargar_csv(self):
         ruta = filedialog.askopenfilename(title="Elegir archivo CSV", filetypes=[("Archivos CSV", "*.csv")])
@@ -181,6 +189,26 @@ class Aplicacion:
         messagebox.showinfo("Éxito", "Modelo «" + nombre + "» creado correctamente\n\n"
                             "Valores vacíos tratados: " + str(vacios) + "\n"
                             "Entrenamiento: " + str(len(train)) + " filas\nTest: " + str(len(test)) + " filas")
+
+    def guardar(self):
+        """Guarda el modelo creado en un archivo .joblib que se puede cargar después."""
+        ruta = filedialog.asksaveasfilename(title="Guardar modelo", defaultextension=".joblib",
+                                            filetypes=[("Modelos", "*.joblib")])
+        if ruta == "":
+            return
+        try:
+            ruta = guardar_modelo(self.info, ruta, self.nombre_modelo, self.metricas)
+        except Exception as e:
+            messagebox.showerror("Error", "No se ha podido guardar el modelo: " + str(e))
+            return
+        messagebox.showinfo("Éxito", "Modelo guardado en " + ruta)
+
+    def abrir_demanda(self):
+        """Abre el visualizador de demanda con el modelo creado, si lo hay."""
+        modelo = None
+        if self.info is not None:
+            modelo = {"nombre": self.nombre_modelo, "metricas": self.metricas, "info": self.info}
+        return VentanaDemanda(tk.Toplevel(self.ventana), modelo)
 
     def ventana_texto(self, titulo, texto):
         nueva = tk.Toplevel(self.ventana)
