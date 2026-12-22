@@ -105,7 +105,14 @@ La aplicación avisa cuando algo no es correcto, por ejemplo si se intenta crear
 
 ### Uso por consola
 
-También se puede usar por consola con `python main.py --consola`. En ese caso, responde a las preguntas así:
+También se puede usar por consola con `python main.py --consola`. El menú principal permite:
+
+1. **Cargar datos (CSV)**: carga, preprocesado y separación en entrenamiento y test.
+2. **Crear modelo**: regresión lineal, Holt-Winters o los dos. Si se crean los dos, se queda seleccionado el de menor error.
+3. **Guardar modelo**: lo guarda en un archivo `.joblib` junto con su nombre y sus métricas.
+4. **Cargar modelo**: abre un modelo guardado, sin necesidad de cargar datos, y muestra su descripción, sus hiperparámetros y sus métricas.
+
+Para cargar los datos del proyecto, responde a las preguntas así:
 
 - Ruta del CSV: `data/Dataset_Prevision_Demanda.csv`
 - Columna de fecha: `Hora`
