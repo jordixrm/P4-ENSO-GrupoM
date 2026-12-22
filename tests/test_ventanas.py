@@ -12,13 +12,6 @@ from src.persistencia import cargar_modelo
 
 
 @pytest.fixture
-def ventana():
-    raiz = tk.Tk()
-    yield raiz
-    raiz.destroy()
-
-
-@pytest.fixture
 def avisos(monkeypatch):
     """Guarda los avisos que saldrían por pantalla en lugar de mostrarlos."""
     lista = []
