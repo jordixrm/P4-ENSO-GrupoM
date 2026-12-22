@@ -1,6 +1,5 @@
 """Pruebas mínimas: comprueban que las piezas principales de la aplicación funcionan juntas."""
 
-import tkinter as tk
 from pathlib import Path
 
 import pandas as pd
@@ -8,6 +7,7 @@ import pytest
 
 from src import modelo_regresion
 from src.data.loader import CSVLoadError, load_csv
+from src.interfaz import Aplicacion
 
 RAIZ = Path(__file__).resolve().parent.parent
 DATASET = RAIZ / "data" / "Dataset_Prevision_Demanda.csv"
@@ -37,15 +37,9 @@ def test_crear_un_modelo_y_predecir():
     assert modelo_regresion.calcular_metricas(info, train, test)["MAPE"] < 5
 
 
-def test_la_ventana_principal_se_abre():
-    from src.interfaz import Aplicacion
-
-    ventana = tk.Tk()
-    try:
-        app = Aplicacion(ventana)
-        ventana.update()
-        assert ventana.title() == "Predicción de demanda eléctrica"
-        # Sin modelo creado, los botones de información están desactivados
-        assert all(boton["state"] == "disabled" for boton in app.botones_info)
-    finally:
-        ventana.destroy()
+def test_la_ventana_principal_se_abre(ventana):
+    app = Aplicacion(ventana)
+    ventana.update()
+    assert ventana.title() == "Predicción de demanda eléctrica"
+    # Sin modelo creado, los botones de información están desactivados
+    assert all(boton["state"] == "disabled" for boton in app.botones_info)
